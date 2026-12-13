@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Privado - C Telemetry AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR -->
+    <nav>
+        <div class="brand-logo" style="cursor: pointer;" onclick="mostrarBienvenida()">C <span>Telemetry AI</span></div>
+        <div class="user-nav-info">
+            <span id="nav-user-name">Cargando cuenta...</span>
+            <button class="btn btn-signin" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <!-- ESTRUCTURA PRINCIPAL: BANNER IZQUIERDO + ZONA DE TRABAJO -->
+    <div class="dashboard-layout">
+        
+        <!-- BANNER IZQUIERDO CON BOTÓN Y LISTA DE MATRÍCULAS -->
+        <aside class="vehicles-sidebar">
+            <button class="btn-add-vehicle" onclick="abrirModalVehiculo()">
+                <span>+</span> Añadir Vehículo
+            </button>
+            <div class="vehicles-list" id="vehicles-list">
+                <!-- Aquí se cargan dinámicamente las matrículas -->
+            </div>
+        </aside>
+
+        <!-- ÁREA CENTRAL / DERECHA -->
+        <main class="dashboard-main">
+            
+            <!-- VISTA POR DEFECTO AL ENTRAR (LOGO + NOMBRE + ESLOGAN) -->
+            <div class="welcome-screen" id="welcome-screen">
+                <img src="logo.png" alt="Logo C Telemetry AI" class="logo-grande">
+                <h1>C Telemetry AI</h1>
+                <h2>Anticipamos el fallo para que tú nunca te detengas.</h2>
+                <div class="welcome-hint">
+                    Pulsa <strong>+ Añadir Vehículo</strong> en el menú lateral para registrar tu coche o moto, o selecciona una matrícula ya guardada para abrir su diagnóstico.
+                </div>
+            </div>
+
+            <!-- VISTA AL PULSAR UN VEHÍCULO (ESTRUCTURA PREPARADA PARA LA IA) -->
+            <div class="vehicle-workspace" id="vehicle-workspace">
+                <div class="vehicle-header-card">
+                    <div class="vehicle-header-title">
+                        <h2 id="det-matricula">0000 XXX</h2>
+                        <p id="det-marca-modelo">Marca Modelo</p>
+                    </div>
+                    <div class="vehicle-specs-badges">
+                        <span class="spec-badge" id="det-tipo">Coche</span>
+                        <span class="spec-badge" id="det-combustible">Gasolina</span>
+                        <span class="spec-badge" id="det-anio">Año: 2023</span>
+                        <span class="spec-badge" id="det-km">0 km</span>
+                    </div>
+                </div>
+
+                <div class="vehicle-notes-box" id="det-info-box">
+                    <strong>Información registrada para el análisis:</strong>
+                    <p id="det-info-text" style="margin: 6px 0 0;"></p>
+                </div>
+
+                <div class="ai-placeholder-box">
+                    <h3>Diagnóstico Predictivo por Componentes</h3>
+                    <p style="margin-bottom: 0;">
+                        Vehículo vinculado correctamente. Aquí se mostrarán los porcentajes de salud individual de cada componente (batería, alternador, termostato, inyección, turbo/sistema eléctrico) y las gráficas de telemetría en cuanto conectemos el modelo de IA.
+                    </p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL PARA AÑADIR VEHÍCULO -->
+    <div class="modal-overlay" id="modal-add-vehicle">
+        <div class="modal-card">
+            <span class="close-btn" onclick="cerrarModalVehiculo()">&times;</span>
+            <h3>Añadir Vehículo</h3>
+            <form id="form-add-vehicle" onsubmit="guardarVehiculo(event)">
+                <div class="form-grid">
+                    <div class="form-group col-6">
+                        <label>Tipo de Vehículo</label>
+                        <select id="veh-tipo" onchange="actualizarOpcionesPropulsion()" required>
+                            <option value="Coche">Coche</option>
+                            <option value="Moto">Moto</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label>Motorización / Energía</label>
+                        <select id="veh-combustible" required>
+                            <option value="Gasolina">Gasolina</option>
+                            <option value="Diésel">Diésel</option>
+                            <option value="Híbrido">Híbrido</option>
+                            <option value="Eléctrico">Eléctrico</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label>Marca</label>
+                        <input type="text" id="veh-marca" placeholder="Ej. SEAT, Suzuki..." required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label>Modelo</label>
+                        <input type="text" id="veh-modelo" placeholder="Ej. León, GSX-8S..." required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label>Matrícula</label>
+                        <input type="text" id="veh-matricula" placeholder="1234 ABC" style="text-transform: uppercase;" required>
+                    </div>
+                    <div class="form-group col-3">
+                        <label>Año</label>
+                        <input type="number" id="veh-anio" min="1980" max="2027" placeholder="2022" required>
+                    </div>
+                    <div class="form-group col-3">
+                        <label>Km actuales</label>
+                        <input type="number" id="veh-km" min="0" placeholder="45000" required>
+                    </div>
+                    <div class="form-group col-12">
+                        <label>Información clave para el análisis de IA</label>
+                        <textarea id="veh-info" rows="3" placeholder="Ej. Uso diario en ciudad, conducción deportiva, flota/taxi, último cambio de aceite hace 5.000 km, batería original..."></textarea>
+                    </div>
+                </div>
+                <div class="error-msg" id="veh-error"></div>
+                <button type="submit" id="btn-save-veh" class="btn btn-submit">Guardar Vehículo</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
